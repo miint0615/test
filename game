@@ -1,0 +1,576 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+const TteokbokkiIcon = () => (
+  <svg width="1em" height="1em" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    {/* 접시 그림자 */}
+    <ellipse cx="50" cy="85" rx="42" ry="10" fill="#E5E7EB" />
+    {/* 분식집 까만 그릇 */}
+    <ellipse cx="50" cy="75" rx="45" ry="18" fill="#4B5563" />
+    <ellipse cx="50" cy="70" rx="42" ry="15" fill="#374151" />
+    {/* 빨간 떡볶이 국물 */}
+    <ellipse cx="50" cy="68" rx="38" ry="12" fill="#DC2626" />
+    
+    {/* 노란색 세모 어묵 */}
+    <polygon points="25,50 45,35 40,65" fill="#FBBF24" stroke="#D97706" strokeWidth="2" strokeLinejoin="round"/>
+    <polygon points="70,40 90,55 65,65" fill="#FBBF24" stroke="#D97706" strokeWidth="2" strokeLinejoin="round"/>
+
+    {/* 매콤달콤 빨간 떡 */}
+    <g stroke="#991B1B" strokeWidth="2">
+      {/* 뒤쪽 떡 */}
+      <rect x="35" y="35" width="14" height="35" rx="7" fill="#EF4444" transform="rotate(15 42 52)"/>
+      <rect x="55" y="40" width="14" height="35" rx="7" fill="#EF4444" transform="rotate(-25 62 57)"/>
+      {/* 앞쪽 떡 (가장 밝은 색) */}
+      <rect x="42" y="45" width="16" height="35" rx="8" fill="#F87171" transform="rotate(-5 50 62)"/>
+    </g>
+
+    {/* 삶은 계란 */}
+    <g transform="translate(58, 20) rotate(15)">
+      <path d="M0 12 C0 0, 22 0, 22 12 C22 24, 0 24, 0 12" fill="#FFFFFF" stroke="#D1D5DB" strokeWidth="1"/>
+      <circle cx="11" cy="12" r="5" fill="#FBBF24" />
+    </g>
+
+    {/* 송송 썬 파 장식 */}
+    <circle cx="45" cy="40" r="3" fill="#4ADE80" />
+    <circle cx="35" cy="55" r="2.5" fill="#22C55E" />
+    <circle cx="65" cy="50" r="3" fill="#4ADE80" />
+    <circle cx="50" cy="70" r="2" fill="#22C55E" />
+  </svg>
+);
+
+const WhiteTShirtIcon = () => (
+  <svg width="1em" height="1em" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    {/* 하얀 무지 티셔츠 형태 */}
+    <path d="M25 20 L40 20 Q50 30 60 20 L75 20 L95 40 L80 50 L75 40 L75 90 L25 90 L25 40 L20 50 L5 40 Z" fill="#FFFFFF" stroke="#BDBDBD" strokeWidth="4" strokeLinejoin="round"/>
+  </svg>
+);
+
+// 게임 문제 데이터 (총 4문제)
+const questions = [
+  {
+    id: 1,
+    category: "우산 쇼핑",
+    title: "비가 오는 날, 어떤 우산을 살까요?",
+    left: {
+      title: "1,000원짜리 비닐우산",
+      desc: "가격이 매우 저렴하지만, 바람이 강하게 불면 한 번 쓰고 부러질 수 있어요.",
+      criteria: "가격",
+      keyword: "ㄱㄱ",
+      emoji: "☔",
+      color: "bg-blue-100 text-blue-800 border-blue-300"
+    },
+    right: {
+      title: "50,000원짜리 튼튼한 장우산",
+      desc: "가격은 비싸지만, 아주 튼튼해서 잃어버리지 않는다면 평생 쓸 수 있어요.",
+      criteria: "품질",
+      keyword: "ㅍㅈ",
+      emoji: "☂️",
+      color: "bg-purple-100 text-purple-800 border-purple-300"
+    }
+  },
+  {
+    id: 2,
+    category: "문구/완구 쇼핑",
+    title: "용돈 2만 원이 생겼습니다. 무엇을 살까요?",
+    left: {
+      title: "당장 내일 필요한 과학 준비물",
+      desc: "학교 수업 시간에 꼭 필요한 준비물 세트예요. (15,000원)",
+      criteria: "필요성",
+      keyword: "ㅍㅇㅅ",
+      emoji: "🔬",
+      color: "bg-green-100 text-green-800 border-green-300"
+    },
+    right: {
+      title: "한정판 캐릭터 열쇠고리",
+      desc: "내가 가장 좋아하는 애니메이션 캐릭터의 한정판 굿즈예요. (20,000원)",
+      criteria: "만족감",
+      keyword: "ㅁㅈㄱ",
+      emoji: "🧸",
+      color: "bg-pink-100 text-pink-800 border-pink-300"
+    }
+  },
+  {
+    id: 3,
+    category: "간식 쇼핑",
+    title: "방과 후 배가 고파요! 어떤 간식을 먹을까요?",
+    left: {
+      title: "3,000원 동네 분식집 떡볶이",
+      desc: "저렴하고 양이 많아서 배부르게 먹을 수 있어요.",
+      criteria: "가격",
+      keyword: "ㄱㄱ",
+      emoji: <TteokbokkiIcon />,
+      color: "bg-blue-100 text-blue-800 border-blue-300"
+    },
+    right: {
+      title: "18,000원 유명 맛집 마라로제 떡볶이",
+      desc: "요즘 친구들 사이에서 가장 유행하는 특별하고 맛있는 떡볶이예요.",
+      criteria: "만족감",
+      keyword: "ㅁㅈㄱ",
+      emoji: "🥘",
+      color: "bg-pink-100 text-pink-800 border-pink-300"
+    }
+  },
+  {
+    id: 4,
+    category: "의류 쇼핑",
+    title: "새 옷을 사려고 합니다. 어떤 옷을 고를까요?",
+    left: {
+      title: "10,000원짜리 무지 티셔츠",
+      desc: "가격이 저렴하고, 땀을 많이 흘리는 체육 시간이나 매일 편하게 갈아입을 기본 옷으로 꼭 필요해요.",
+      criteria: "가격, 필요성",
+      keyword: "ㄱㄱ, ㅍㅇㅅ",
+      emoji: <WhiteTShirtIcon />,
+      color: "bg-gray-100 text-gray-800 border-gray-300" // 복합 기준이므로 렌더링 시 별도 처리
+    },
+    right: {
+      title: "80,000원짜리 유명 브랜드 티셔츠",
+      desc: "가격이 비싸지만 재질이 아주 좋고, 디자인이 멋져서 오래 입을 수 있어요.",
+      criteria: "품질, 만족감",
+      keyword: "ㅍㅈ, ㅁㅈㄱ",
+      emoji: "✨👕",
+      color: "bg-gray-100 text-gray-800 border-gray-300" // 복합 기준이므로 렌더링 시 별도 처리
+    }
+  }
+];
+
+// 웹 오디오 API를 사용한 효과음 생성기 (외부 라이브러리 없이 독립 실행)
+const createAudioContext = () => {
+  return new (window.AudioContext || window.webkitAudioContext)();
+};
+
+let audioCtx = null;
+
+const playChaChing = () => {
+  if (!audioCtx) audioCtx = createAudioContext();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  
+  const osc = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+  
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(2000, audioCtx.currentTime + 0.1);
+  
+  gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+  
+  osc.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.3);
+};
+
+const playFanfare = () => {
+  if (!audioCtx) audioCtx = createAudioContext();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  
+  const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+  const times = [0, 0.15, 0.3, 0.5];
+  
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    osc.type = 'square';
+    osc.frequency.value = freq;
+    
+    // 약간의 딜레이를 주어 팡파르 느낌 연출
+    gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + times[i] + 0.05);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + times[i] + 0.3);
+    
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    osc.start(audioCtx.currentTime + times[i]);
+    osc.stop(audioCtx.currentTime + times[i] + 0.3);
+  });
+};
+
+const ShoppingCartIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <circle cx="9" cy="21" r="1"></circle>
+    <circle cx="20" cy="21" r="1"></circle>
+    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+  </svg>
+);
+
+const CheckCircleIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+  </svg>
+);
+
+const BalanceIcon = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M12 3v18"></path>
+    <path d="M3 7h18"></path>
+    <path d="M5 7v4a5 5 0 0 0 10 0V7"></path>
+    <path d="M19 7v4a5 5 0 0 1-10 0V7"></path>
+  </svg>
+);
+
+// 기준 텍스트에 따라 개별 색상 클래스를 반환하는 유틸리티 함수
+const getCriteriaColorClasses = (criteriaStr) => {
+  const c = criteriaStr.trim();
+  if (c === "가격") return "bg-blue-100 text-blue-800 border-blue-300";
+  if (c === "필요성") return "bg-green-100 text-green-800 border-green-300";
+  if (c === "품질") return "bg-purple-100 text-purple-800 border-purple-300";
+  if (c === "만족감") return "bg-pink-100 text-pink-800 border-pink-300";
+  return "bg-gray-100 text-gray-800 border-gray-300";
+};
+
+export default function App() {
+  const [step, setStep] = useState(0); // 0: 시작, 1~4: 문제, 5: 결과
+  const [history, setHistory] = useState([]);
+  const [feedback, setFeedback] = useState(null); // 방금 선택한 이유 피드백 표시용
+  
+  // 기준 초성/정답 확인용 상태 (0: 숨김, 1: 초성, 2: 정답)
+  const [reveal, setReveal] = useState({ left: 0, right: 0 });
+
+  // 게임 시작
+  const handleStart = () => {
+    if (!audioCtx) audioCtx = createAudioContext();
+    audioCtx.resume();
+    setStep(1);
+    setHistory([]);
+    setReveal({ left: 0, right: 0 });
+  };
+
+  // 기준 확인 버튼 클릭 처리
+  const handleReveal = (side) => {
+    setReveal(prev => ({
+      ...prev,
+      [side]: prev[side] < 2 ? prev[side] + 1 : 2
+    }));
+  };
+
+  // 선택지 클릭 처리
+  const handleChoice = (questionId, choiceData, side) => {
+    if (feedback) return; 
+
+    playChaChing();
+    setFeedback({ side, data: choiceData });
+
+    // 2초 후 다음 단계로 이동
+    setTimeout(() => {
+      setHistory(prev => [...prev, { questionId, choice: choiceData }]);
+      setFeedback(null);
+      setReveal({ left: 0, right: 0 }); // 다음 문제로 갈 때 기준 가리기 초기화
+      
+      if (step < questions.length) {
+        setStep(step + 1);
+      } else {
+        setStep(5); // 결과 화면
+        playFanfare();
+      }
+    }, 2000);
+  };
+
+  // 다시 하기
+  const handleRestart = () => {
+    setStep(0);
+    setHistory([]);
+    setFeedback(null);
+    setReveal({ left: 0, right: 0 });
+  };
+
+  const renderStartScreen = () => (
+    <div className="flex flex-col items-center justify-center min-h-[75vh] text-center slide-in px-4">
+      <div className="w-32 h-32 bg-yellow-300 rounded-[2rem] flex items-center justify-center mb-8 shadow-[0_8px_0_#D97706] border-4 border-yellow-500 transform rotate-3 hover:rotate-6 transition-transform">
+        <BalanceIcon className="w-20 h-20 text-yellow-900" />
+      </div>
+      <h1 className="text-5xl md:text-7xl font-black text-gray-800 mb-6 tracking-tight drop-shadow-md">
+        합리적 선택 <br className="md:hidden" />
+        <span className="text-indigo-600">밸런스 게임</span>
+      </h1>
+      <p className="text-gray-700 mb-12 max-w-2xl text-2xl md:text-3xl leading-relaxed font-bold bg-white/60 p-6 rounded-3xl border-4 border-dashed border-gray-300">
+        🛒 승민쌤이 준비한 특별한 쇼핑몰! 🛒<br/>
+        장바구니에 담을 단 하나의 상품을 골라보세요.<br/>
+        <span className="text-pink-600">정답은 없답니다!</span>
+      </p>
+      <button 
+        onClick={handleStart}
+        className="group relative inline-flex items-center justify-center px-12 py-6 font-black text-3xl text-white bg-indigo-500 rounded-full border-b-[8px] border-indigo-700 hover:bg-indigo-600 active:border-b-0 active:translate-y-[8px] transition-all duration-100"
+      >
+        <ShoppingCartIcon className="w-8 h-8 mr-4 group-hover:animate-bounce" />
+        쇼핑 시작하기!
+      </button>
+    </div>
+  );
+
+  const renderQuestionScreen = () => {
+    const q = questions[step - 1];
+    
+    return (
+      <div key={q.id} className="max-w-6xl mx-auto slide-in pb-12">
+        {/* 프로그레스 바 */}
+        <div className="flex justify-between items-center mb-10 px-4">
+          <span className="text-xl md:text-2xl font-black text-indigo-700 bg-indigo-100 px-6 py-3 rounded-full border-4 border-indigo-200">
+            {q.category}
+          </span>
+          <span className="text-2xl font-black text-white bg-gray-800 px-6 py-3 rounded-full shadow-[0_4px_0_#374151]">
+            {step} / {questions.length}
+          </span>
+        </div>
+        
+        {/* 질문 텍스트 */}
+        <h2 className="text-4xl md:text-5xl font-black text-center text-gray-800 mb-12 px-4 leading-snug drop-shadow-sm">
+          Q. {q.title}
+        </h2>
+
+        {/* 선택 카드 영역 */}
+        <div className="flex flex-col md:flex-row gap-8 md:gap-12 px-4 relative">
+          
+          {/* 왼쪽 선택지 */}
+          <div className={`flex-1 bg-white rounded-[2.5rem] p-8 shadow-[0_8px_0_#E5E7EB] border-4 border-gray-200 flex flex-col justify-between
+              ${feedback ? (feedback.side === 'left' ? 'ring-8 ring-indigo-400 scale-[1.02]' : 'opacity-50 grayscale pointer-events-none') : 'hover:-translate-y-2 transition-transform duration-300'}`}
+          >
+            <div>
+              <div className="w-full h-56 bg-blue-50 rounded-3xl mb-8 flex items-center justify-center border-4 border-dashed border-blue-200 overflow-hidden">
+                <span className="text-[100px] md:text-[120px] drop-shadow-xl transform hover:scale-110 hover:-rotate-6 transition-all duration-300 cursor-default flex items-center justify-center">{q.left.emoji}</span>
+              </div>
+              <h3 className="text-3xl font-black text-gray-800 mb-4 leading-tight">{q.left.title}</h3>
+              <p className="text-gray-600 text-xl md:text-2xl font-bold leading-relaxed mb-8">{q.left.desc}</p>
+            </div>
+            
+            <div className="mt-auto">
+              <button 
+                onClick={() => handleReveal('left')}
+                className={`w-full py-4 mb-6 rounded-2xl font-black text-2xl border-b-[6px] active:border-b-0 active:translate-y-[6px] transition-all flex items-center justify-center
+                  ${reveal.left === 0 ? 'bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200' :
+                    reveal.left === 1 ? 'bg-yellow-300 text-yellow-900 border-yellow-500 hover:bg-yellow-400' :
+                    'bg-green-300 text-green-900 border-green-500'}`}
+              >
+                {reveal.left === 0 && "🤔 어떤 기준일까? (터치)"}
+                {reveal.left === 1 && `💡 초성: ${q.left.keyword} (한 번 더!)`}
+                {reveal.left === 2 && `✨ 정답: ${q.left.criteria} ✨`}
+              </button>
+
+              <button 
+                onClick={() => handleChoice(q.id, q.left, 'left')}
+                disabled={feedback !== null}
+                className="w-full py-6 bg-gray-800 text-white font-black text-2xl rounded-2xl border-b-[6px] border-black hover:bg-gray-700 active:border-b-0 active:translate-y-[6px] flex items-center justify-center gap-3 transition-all"
+              >
+                <ShoppingCartIcon className="w-8 h-8" />
+                장바구니 담기
+              </button>
+            </div>
+          </div>
+
+          {/* VS 배지 */}
+          <div className="hidden md:flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+            <div className="bg-pink-500 text-white font-black text-4xl rounded-full w-24 h-24 flex items-center justify-center shadow-[0_6px_0_#BE185D] border-8 border-[#FFFBEB] transform -rotate-12">
+              VS
+            </div>
+          </div>
+
+          {/* 오른쪽 선택지 */}
+          <div className={`flex-1 bg-white rounded-[2.5rem] p-8 shadow-[0_8px_0_#E5E7EB] border-4 border-gray-200 flex flex-col justify-between
+              ${feedback ? (feedback.side === 'right' ? 'ring-8 ring-indigo-400 scale-[1.02]' : 'opacity-50 grayscale pointer-events-none') : 'hover:-translate-y-2 transition-transform duration-300'}`}
+          >
+            <div>
+              <div className="w-full h-56 bg-pink-50 rounded-3xl mb-8 flex items-center justify-center border-4 border-dashed border-pink-200 overflow-hidden">
+                 <span className="text-[100px] md:text-[120px] drop-shadow-xl transform hover:scale-110 hover:rotate-6 transition-all duration-300 cursor-default flex items-center justify-center">{q.right.emoji}</span>
+              </div>
+              <h3 className="text-3xl font-black text-gray-800 mb-4 leading-tight">{q.right.title}</h3>
+              <p className="text-gray-600 text-xl md:text-2xl font-bold leading-relaxed mb-8">{q.right.desc}</p>
+            </div>
+
+            <div className="mt-auto">
+              <button 
+                onClick={() => handleReveal('right')}
+                className={`w-full py-4 mb-6 rounded-2xl font-black text-2xl border-b-[6px] active:border-b-0 active:translate-y-[6px] transition-all flex items-center justify-center
+                  ${reveal.right === 0 ? 'bg-orange-100 text-orange-800 border-orange-300 hover:bg-orange-200' :
+                    reveal.right === 1 ? 'bg-yellow-300 text-yellow-900 border-yellow-500 hover:bg-yellow-400' :
+                    'bg-green-300 text-green-900 border-green-500'}`}
+              >
+                {reveal.right === 0 && "🤔 어떤 기준일까? (터치)"}
+                {reveal.right === 1 && `💡 초성: ${q.right.keyword} (한 번 더!)`}
+                {reveal.right === 2 && `✨ 정답: ${q.right.criteria} ✨`}
+              </button>
+
+              <button 
+                onClick={() => handleChoice(q.id, q.right, 'right')}
+                disabled={feedback !== null}
+                className="w-full py-6 bg-indigo-500 text-white font-black text-2xl rounded-2xl border-b-[6px] border-indigo-700 hover:bg-indigo-600 active:border-b-0 active:translate-y-[6px] flex items-center justify-center gap-3 transition-all"
+              >
+                <ShoppingCartIcon className="w-8 h-8" />
+                장바구니 담기
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 선택 후 피드백 모달 */}
+        {feedback && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
+            <div className="bg-white rounded-[3rem] p-10 max-w-lg w-full text-center shadow-2xl border-8 border-indigo-400 animate-pop-in">
+              <div className="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6 text-indigo-600 shadow-inner">
+                <CheckCircleIcon className="w-12 h-12" />
+              </div>
+              <h4 className="text-4xl font-black text-gray-800 mb-6">담기 완료! 🛒</h4>
+              <div className="text-gray-700 mb-6 text-2xl font-bold leading-relaxed bg-gray-50 p-6 rounded-3xl border-2 border-gray-100">
+                이 선택은<br/>
+                <div className="flex flex-wrap justify-center gap-2 my-4">
+                  {feedback.data.criteria.split(',').map((c, i) => (
+                    <span key={i} className={`px-6 py-3 rounded-xl font-black text-3xl border-2 border-dashed ${getCriteriaColorClasses(c)}`}>
+                      '{c.trim()}'
+                    </span>
+                  ))}
+                </div>
+                기준을 생각한 거예요!
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderFinalScreen = () => {
+    // 최빈값 계산 (단일/복수 기준 모두 분리해서 합산)
+    const criteriaCount = history.reduce((acc, item) => {
+      const criteriaList = item.choice.criteria.split(',').map(c => c.trim());
+      criteriaList.forEach(criteria => {
+        acc[criteria] = (acc[criteria] || 0) + 1;
+      });
+      return acc;
+    }, {});
+    
+    let maxCount = 0;
+    let mostFrequentCriteria = [];
+    
+    for (const [criteria, count] of Object.entries(criteriaCount)) {
+      if (count > maxCount) {
+        maxCount = count;
+        mostFrequentCriteria = [criteria];
+      } else if (count === maxCount) {
+        mostFrequentCriteria.push(criteria);
+      }
+    }
+
+    return (
+      <div className="max-w-4xl mx-auto slide-in pb-16">
+        <div className="text-center mb-12">
+          <div className="inline-block p-6 bg-yellow-300 border-4 border-yellow-500 rounded-full mb-6 transform hover:rotate-12 transition-transform shadow-[0_6px_0_#D97706]">
+            <ShoppingCartIcon className="w-16 h-16 text-yellow-900" />
+          </div>
+          <h2 className="text-5xl md:text-6xl font-black text-gray-800 mb-8 drop-shadow-sm">쇼핑 끝! 🎉</h2>
+        </div>
+
+        {/* 장바구니 내역 요약 */}
+        <div className="bg-white rounded-[2.5rem] p-8 shadow-[0_8px_0_#E5E7EB] border-4 border-gray-200 mb-12">
+          <h3 className="font-black text-3xl text-gray-800 mb-6 flex items-center">
+            <span className="bg-yellow-100 p-3 rounded-2xl mr-4 border-2 border-yellow-300 text-3xl">🛒</span> 
+            내 장바구니 목록
+          </h3>
+          <ul className="space-y-4">
+            {history.map((item, index) => (
+              <li key={index} className="flex flex-col md:flex-row md:items-center justify-between p-6 bg-gray-50 rounded-2xl border-4 border-gray-100 hover:border-indigo-300 transition-colors gap-4">
+                <div className="flex flex-col">
+                  <span className="text-lg font-bold text-gray-400 mb-2">Q{index + 1}. {questions[index].category}</span>
+                  <span className="font-black text-2xl text-gray-800">{item.choice.title}</span>
+                </div>
+                <div className="flex flex-wrap gap-2 md:justify-end">
+                  {/* 여러 개의 기준을 쉼표로 쪼개어 각각 알맞은 색상의 배지로 표시 */}
+                  {item.choice.criteria.split(',').map((c, i) => (
+                    <span key={i} className={`text-xl font-black px-4 py-2 rounded-xl border-2 border-dashed whitespace-nowrap ${getCriteriaColorClasses(c)}`}>
+                      {c.trim()}
+                    </span>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* 우리반 친구들의 선택 결과 (최빈값) - 보라색 테마 유지 및 개별 태그 렌더링 */}
+        <div className="bg-purple-50 rounded-[2.5rem] p-8 md:p-10 shadow-[0_8px_0_#9333EA] border-4 border-purple-400 mb-12 text-center transform rotate-1">
+          <h3 className="text-3xl md:text-4xl font-black text-purple-900 mb-6 flex items-center justify-center gap-3">
+            <span className="text-4xl">🧐</span> 우리 반 친구들의 선택은?
+          </h3>
+          <div className="text-3xl font-bold text-purple-800 leading-relaxed bg-white p-8 rounded-2xl border-4 border-dashed border-purple-300 shadow-sm flex flex-col items-center">
+            <span>우리 반은 합리적 선택의 기준 중</span>
+            <div className="flex flex-wrap justify-center gap-3 my-6">
+              {mostFrequentCriteria.map((c, i) => (
+                <span key={i} className={`text-4xl font-black px-6 py-4 rounded-2xl border-4 shadow-sm ${getCriteriaColorClasses(c).replace('border-dashed', 'border-solid')}`}>
+                  {c}
+                </span>
+              ))}
+            </div>
+            <span>을(를) 가장 중요하게 생각해요!</span>
+          </div>
+        </div>
+
+        <div className="text-center">
+          <button 
+            onClick={handleRestart}
+            className="inline-flex items-center justify-center px-10 py-5 font-black text-2xl text-gray-700 bg-white border-4 border-gray-300 rounded-full hover:bg-gray-100 border-b-[8px] active:border-b-4 active:translate-y-[4px] transition-all"
+          >
+            🔄 다시 쇼핑하기
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <style>{`
+        body { 
+          background-color: #FFFBEB; /* 연한 노란색 (귀여운 느낌) */
+          font-family: 'Jua', 'NanumSquareRound', 'Inter', sans-serif; 
+        }
+        @keyframes slideIn {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes popIn {
+          0% { opacity: 0; transform: scale(0.8); }
+          70% { transform: scale(1.1); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        .slide-in { animation: slideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        .animate-pop-in { animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+      `}</style>
+
+      <div className="min-h-screen text-gray-900 selection:bg-yellow-200 selection:text-yellow-900">
+        <header className="bg-yellow-400 border-b-4 border-yellow-500 sticky top-0 z-40 shadow-sm">
+          <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div className="flex items-center gap-3 cursor-pointer" onClick={() => step > 0 && setStep(0)}>
+              <div className="bg-white text-indigo-600 p-2 rounded-xl shadow-sm border-2 border-yellow-500">
+                <ShoppingCartIcon className="w-8 h-8" />
+              </div>
+              <span className="font-black text-2xl md:text-3xl tracking-tight text-yellow-950">
+                합리적선택<span className="text-white drop-shadow-sm">.MALL</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              {step > 0 && step < 5 && (
+                <div className="text-xl font-black text-yellow-900 bg-white/60 border-2 border-yellow-500 px-5 py-2 rounded-full flex items-center gap-2">
+                  장바구니 
+                  <span className="bg-indigo-500 text-white text-lg w-8 h-8 rounded-full flex items-center justify-center shadow-inner">
+                    {history.length}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-7xl mx-auto px-4 py-12 md:py-16">
+          {step === 0 && renderStartScreen()}
+          {step > 0 && step < 5 && renderQuestionScreen()}
+          {step === 5 && renderFinalScreen()}
+        </main>
+      </div>
+    </>
+  );
+}
